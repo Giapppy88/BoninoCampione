@@ -42,14 +42,14 @@ details{pointer-events:auto;max-width:min(320px,90vw);background:#fafbf5f5;borde
 <button data-style="japandi" aria-pressed="true">Japandi</button>
 </nav><details id="misure"><summary>Misure e adattamenti</summary>
 <p>Distribuzione aggiornata secondo la tavola JPEG: <strong>parete divisoria tra soggiorno e cucina demolita</strong>, lasciando solo le spallette alle estremità. Prima dei lavori va verificato con un tecnico se la parete ha funzione strutturale e quali pratiche servono.</p>
-<p>Divano lineare a quattro posti da <strong>260 × 95 cm</strong> con chaise all’estremità, mobile coprischiena da <strong>95 × 35 cm</strong> all’altra estremità e passaggio libero di circa <strong>100 cm</strong> davanti al coprischiena. Tavolo da pranzo per sei con sedie anche ai capotavola.</p>
+<p>Divano lineare a quattro posti da <strong>260 × 95 cm</strong> con chaise all’estremità, mobile coprischiena da <strong>95 × 35 cm</strong> all’altra estremità e passaggio libero di circa <strong>100 cm</strong> davanti al coprischiena. Tavolo da pranzo con quattro sedie sui lati lunghi.</p>
 <p>Mobile TV con libreria sulla parete indicata dalla freccia arancio, lato lavanderia/disimppegno. Divano specchiato rispetto alla direttrice blu: chaise sul lato opposto rispetto alla versione precedente, con poltroncina a una seduta davanti al divano.</p>
 <p>Cucina con penisola e sgabelli sul lato soggiorno; cappottiera/guardaroba resta nella nicchia dell’ingresso. Usa <strong>Test cucina</strong> per verificare l’apertura delle ante rispetto a penisola e sedute.</p>
 <p>Quote e ingombri del modello sono indicativi e ricavati dalla tavola fornita: verificare misure, radiatori, cerniere e maniglie sul posto prima di ordinare arredi o elettrodomestici.</p></details></header>
 <div id="style-title" role="status" aria-live="polite" hidden></div><div id="room-caption" role="status" hidden></div><footer><div class="help">Trascina per ruotare · Rotella o pizzico per lo zoom<br><span id="note">Frecce o trascinamento destro per spostare la pianta · Trasla per usare il tasto sinistro.</span></div>
 <div class="tools" aria-label="Comandi vista"><details class="furniture-menu"><summary>Arredi</summary><div><button id="wardrobe-toggle" aria-pressed="false">Apri armadio matrimoniale</button></div></details><button id="translate" aria-pressed="false">Trasla</button><button id="bed-toggle" aria-pressed="false">Apri divano letto</button><button id="pan" aria-pressed="false">Pan</button><button id="tour" aria-pressed="false">Guided Tour</button><button id="walls" aria-pressed="true">Pareti ribassate</button><button id="tags" aria-pressed="false">Ambienti</button><button id="top">Pianta</button><button id="k-test" aria-expanded="false">Test cucina</button><button id="reset">Ripristina</button></div></footer>
 <section id="k-panel" aria-label="Test cucina" hidden>
-<label>Posizione del bancone <select id="kitchen-choice"><option value="shift">Sfalsato</option><option value="none">Senza bancone</option></select></label>
+<label>Posizione del bancone <select id="kitchen-choice"><option value="shift">Posizione Maura</option><option value="none">Senza bancone</option></select></label>
 <div class="k-actions"><button id="k-frigo" aria-pressed="false">Frigo</button><button id="k-forno" aria-pressed="false">Forno</button><button id="k-dispensa" aria-pressed="false">Dispense</button><button id="k-play">Riproduci prova</button><button id="k-close">Chiudi ante</button></div>
 <label><input id="k-seated" type="checkbox" checked> Sagome degli sgabelli occupati</label><div id="k-result" role="status"></div>
 </section><div id="status" role="status">Caricamento della vista 3D…</div></main>
@@ -1506,8 +1506,9 @@ function start(){
   block(476,445,diningWallX,454);
   // Tavola JPEG: demolizione della parete divisoria soggiorno-cucina.
   // Restano solo le spallette alle estremita, dietro le colonne cucina e al pilastrino.
-  block(kitchenWallX,454,diningWallX,500);
-  block(kitchenWallX,665,diningWallX,693);
+  const diningCenterZ=575, kitchenPortalHalfWidth=.55/unit;
+  block(kitchenWallX,454,diningWallX,diningCenterZ-kitchenPortalHalfWidth);
+  block(kitchenWallX,diningCenterZ+kitchenPortalHalfWidth,diningWallX,693);
 
   // Ante in posizione aperta come indicato dagli archi di rotazione.
   const porte=material(0xc7ad8e);
@@ -1692,7 +1693,7 @@ function start(){
     box(c,lightOak,0,.73,-.18,.42,.15,.035)
   }
   function pranzo(x,z,w,esterno=false,angle=0){
-    const g=place('Tavolo da sei',x,z,angle);
+    const g=place(esterno?'Tavolo da sei':'Tavolo da quattro',x,z,angle);
     legs(g,w-.20,.66,.715,.055);
     const supports=g.children.map(obj=>({obj,x:obj.scale.x,z:obj.scale.z}));
     const plinth=new THREE.Group();g.add(plinth);
@@ -1712,10 +1713,10 @@ function start(){
     const r=.40;box(g,esterno?birch:lightOak,0,.74,0,w-2*r,.055,.80);
     for(const sign of [-1,1])cone(g,esterno?birch:lightOak,sign*(w/2-r),.74,0,r,r,.055);
     if(esterno){for(const s of [-1,1])for(const pos of [-w*.32,0,w*.32])chaise(g,pos,s*.53,s===1?Math.PI:0)}
-    else{for(const s of [-1,1])for(const pos of [-w*.25,w*.25])chaise(g,pos,s*.50,s===1?Math.PI:0);chaise(g,-(w/2+.28),0,Math.PI/2);chaise(g,w/2+.28,0,-Math.PI/2)}
+    else{for(const s of [-1,1])for(const pos of [-w*.25,w*.25])chaise(g,pos,s*.50,s===1?Math.PI:0)}
     plant(g,0,.768,0,.67)
   }
-  pranzo(615,575,1.72);
+  pranzo(615,diningCenterZ,1.72);
   function divanettoEsterno(x,z,angolo){
     const g=place('Divanetto da esterno a due posti',x,z,angolo);
     g.scale.set(1.10/1.34,1,.55/.66);
@@ -1787,7 +1788,7 @@ function start(){
     box(coprischiena,birch,0,.615,0,.97,.03,.37);
     for(const x of [-.24,.24]){box(coprischiena,pine,x,.30,.181,.44,.52,.012);box(coprischiena,brass,x+(x<0?.17:-.17),.42,.195,.014,.12,.02)}
     // Poltroncina a una seduta davanti al divano, orientata verso divano e TV.
-    const poltroncina=place('Poltroncina una seduta',620,445,Math.PI-.30);
+    const poltroncina=place('Poltroncina una seduta',638,405,Math.PI);
     padded(poltroncina,linen,0,.187,0,.78,.26,.80);
     padded(poltroncina,linen,0,.535,-.318,.78,.52,.164);
     for(const side of [-1,1])padded(poltroncina,linen,side*.346,.392,.015,.088,.35,.76);
@@ -1942,9 +1943,9 @@ function start(){
   cabinet('Colonna forno 60',365+d60/2,454+d60/2,0,'forno');
   cabinet('Colonna frigo 60',475-d60/2,454+d60/2,0,'frigo');
   function counter(key,x,z,angle){
-    const g=place('Penisola '+key,x,z,angle),l=1.28,d=.50;
+    const g=place('Penisola '+key,x,z,angle),l=1.20,d=.54;
     const solid=[box(g,pietra,0,.915,0,l,.045,d)];
-    for(const xx of [-.60,.60])solid.push(box(g,lightOak,xx,.448,-.084,.055,.896,.31));
+    for(const xx of [-(l/2-.06),l/2-.06])solid.push(box(g,lightOak,xx,.448,-.084,.055,.896,.31));
     const seats=[];
     for(const xx of [-.31,.31]){
       const st=new THREE.Group();st.position.set(xx,0,.36);g.add(st);
@@ -1953,7 +1954,7 @@ function start(){
     }
     kVariants[key]={g,solid,seats};arrediBanco.push(g);
   }
-  counter('shift',kitchenWallX-1.0/unit,650,Math.PI);
+  counter('shift',kitchenWallX-.60/unit,671,Math.PI);
   let kPlay=-1, kLast='';
   function setKitchenFurniture(){
     const choice=el('kitchen-choice').value;
